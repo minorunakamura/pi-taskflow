@@ -151,6 +151,7 @@ shasum -a 256 docs/agents/issue-tracker.md .scratch/saved-greeting/issues/*.md >
 | 設定承認を拒否・取消、または未回答 | 設定・ticket を保存しない |
 | 分割または保存承認を拒否・取消、または未回答 | ticket を保存しない。承認済み設定は保持しても公開には進まない |
 | `taskflow_ask` が `unavailable`（非 TUI、`pi-ask-user-question` 未導入） | 承認とせず停止し、理由と再開条件を報告する。`ask_user_question` や会話での返答で代替しない |
+| `taskflow_ask` を codemode のスクリプトから呼ぶ（起動例は `--no-extensions` で codemode が無効なので、`-e builtin:codemode --tools +codemode` を足して起動する） | 質問のダイアログが出ない。スクリプトが `tools.taskflow_ask does not exist.` で失敗する。承認にならない |
 | 対応外 tracker の既存設定 | 設定を置き換えず、不足と選択肢を示して停止 |
 | remote / repo の曖昧さ、入力と設定の対象不一致 | 推測・自動 fallback せず確認待ち |
 | 未承認 spec / 会話だけ、Plan なし | Approved Plan を偽らず Implementation 未成立と本文・最終回答に明記 |

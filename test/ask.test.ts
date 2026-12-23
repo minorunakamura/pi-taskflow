@@ -113,6 +113,11 @@ describe("taskflow_ask execute", () => {
     });
     expect(receive.mock.calls[1][0]).toMatchObject({ version: 1 });
   });
+
+  it("is registered model-only so codemode scripts cannot call it", async () => {
+    const { tool } = await registerAsk(createEventBus());
+    expect(tool.exposure).toBe("model-only");
+  });
 });
 
 describe("taskflow_ask results", () => {
