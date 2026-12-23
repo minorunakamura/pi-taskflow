@@ -138,6 +138,8 @@ Worker に `ponytail` Skill を追加しない。
 
 Grilling の質問と `taskflow-to-ticket` の4つの承認（tracker 設定の保存、ラベル作成、分割、保存・公開）は、`taskflow_ask` tool で表示する。`taskflow_ask` は `content` を tool の呼び出し行に全文表示し、内部で `pi-ask-user-question` の request / reply event を使って選択 UI を出す。本文を assistant の可視 text に頼ると表示されないことがあるため、本文なしでは質問を出せない tool にした。
 
+`taskflow_ask` の公開範囲は `model-only` で、codemode のスクリプトからは呼べない（`tools.taskflow_ask` は存在しない）。codemode はスクリプトから呼ばれた tool の行を描画しないので、呼べると本文が表示されないまま質問が出るためである。
+
 `pi-ask-user-question` が未導入、または非 TUI のときは `unavailable` を返し、回答・承認として扱わない。
 
 Grilling と `taskflow_ask` は subagent ではない。

@@ -103,7 +103,8 @@ export default function taskflow(pi: ExtensionAPI) {
       name: "taskflow_ask",
       label: "Taskflow Ask",
       description:
-        "Show content, then ask questions through pi-ask-user-question in one call. Put the full text to approve or the full premise of the question in content as Markdown; the tool displays it, so it does not need to be repeated in the conversation. Keep question and options short and never put that text in them. Only status answered is an answer; unavailable, user-cancelled, caller-aborted, shutdown and failed are not answers or approval.",
+        "Show content, then ask questions through pi-ask-user-question in one call. Put the full text to approve or the full premise of the question in content as Markdown; the tool displays it, so it does not need to be repeated in the conversation. Keep question and options short and never put that text in them. Only status answered is an answer; unavailable, user-cancelled, caller-aborted, shutdown and failed are not answers or approval. Model-only: call it directly as a tool, never from codemode scripts (tools.taskflow_ask does not exist there).",
+      exposure: "model-only",
       parameters: AskParamsSchema,
       async execute(_toolCallId, params, signal, _onUpdate, ctx) {
         let result: AskResult;
