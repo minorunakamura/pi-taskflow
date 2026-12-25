@@ -183,26 +183,33 @@ Taskflow 独自の途中結果保存基盤は作らない。共通 Skill と対�
 
 両 Reviewer に必要な範囲で Work Item、Approved Plan、要求の解釈や重要な前提に関係する設計・仕様等の資料と参照箇所、対象 cwd、実際の差分（参照できるファイルと確認方法を含む）、Root の正式な repository-check results、直接検証の期待結果・観測結果・証拠と未確認範囲を渡す。Plan の保証対象・対象外、自動化範囲、対象別の TDD 採否（非 TDD を含む）と Worker / Root の検証分担も含める。
 
-独立した2回の非同期 `subagent` 呼び出しを基本とし、具体的な引数配置は導入済み `pi-subagents` の公開 Skill / guide で確認する。`context` / `skill` が `options` 内の導入版では、上記の入力と各責務を `task` に含め、次の2呼び出しを一方の結果を待たずに行う。
+built-in `reviewer` は bash を持たず、`git diff` もテストも実行できない。Root は起動前に、導入済み `pi-subagents` の公開 tool（`subagent_agents` など）で、対象 cwd の `reviewer` に渡る道具を確認する。
+`watchdog_diff` が渡る場合は、Reviewer にそれで未コミットの差分と未追跡ファイルを確認させ、大きい差分は `path` で絞らせる。
+渡らない、または確認できない場合は、Root が `git diff HEAD` の結果をリポジトリ外の一時ファイルに書いてパスを両 Reviewer に渡し、未追跡の新規ファイルはパスを列挙して read させる。Review 対象にコミット済みの変更が含まれる場合は、`watchdog_diff` が渡っていても、その範囲の差分を同じ方法で渡す。
+この一時ファイルは Review の使い捨ての入力で、両方の結果を取得したら Root が削除する。section 6 の途中結果保存基盤には当たらない。再 Review で差分が変わった場合は同じ方法で渡し直し、古い一時ファイルを使い回さない。
+追加のコマンド実行（テストなど）が必要と Reviewer が判断した場合は、実行を求めず、必要なコマンドと理由を Root に返させる。
+
+独立した2回の非同期 `subagent` 呼び出しを基本とし、具体的な引数配置は導入済み `pi-subagents` の `subagent` tool の説明と `docs/tool-reference.md` で確認する。上記の入力と各責務を `task` に含め、次の2呼び出しを一方の結果を待たずに行う。
 
 ```js
 subagent({
   agent: "reviewer",
+  context: "fresh",
   task: "必要な正式入力・関係資料・差分・Root の検証結果を含む Correctness Review 依頼。原則 read-only。",
-  options: { context: "fresh" },
   async: true
 })
 subagent({
   agent: "reviewer",
+  context: "fresh",
   task: "同じ必要入力を含む Ponytail Review 依頼。提示された ponytail-review の実ファイルを read して利用し、その参照と確認結果を報告する。原則 read-only。",
-  options: { context: "fresh", skill: "ponytail-review" },
+  options: { skill: "ponytail-review" },
   async: true
 })
 ```
 
-named `parallel.args.tasks[]` に `skill` / `context` を入れない。scripted workflow を使う場合も公開 API に従い、`workflow: true` と `options.script` を併用しない。専用 wrapper・Agent 定義・workflow ファイルは追加しない。
+`tasks[]` の項目には `skill` / `context` を置けないため、この2つの Review には使わない。`subagent_workflow` を使う場合も公開 API に従う。専用 wrapper・Agent 定義・workflow ファイルは追加しない。
 `skill` 指定は Skill の metadata / path を子に提示するもので、本文の利用を自動的に保証しない。Root は既存の起動記録・child 情報・結果から、別 run・両方の fresh・一方を待たない両起動と、Ponytail 側だけの Skill 解決・提示、および実ファイルの read と利用を確認する。未解決は warning のみで起動する場合があるため、起動成功だけで済ませない。
-独立レビュー自体は無条件の全 suite 再実行を意味しない。各 Reviewer は確認した差分・結果・不足とリスクから必要な追加検証を判断し、必要な追加実行は妨げない。
+独立レビュー自体は無条件の全 suite 再実行を意味しない。各 Reviewer は確認した差分・結果・不足とリスクから必要な追加検証を判断して Root に返し、Root が必要な追加実行を行う。
 
 Correctness Review では、テストの成功や観測された挙動だけで、実装が要求に適合していると判断しない。テストの期待値と直接検証の期待結果も、Work Item / Approved Plan の要求動作と照合する。
 Reviewer は必要に応じて関係資料を確認し、Approved Plan に明示された承認済みの変更を考慮する。変更前の資料を無条件に優先しない。

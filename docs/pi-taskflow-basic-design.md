@@ -880,7 +880,9 @@ Correctness は要求適合、不具合・回帰、検証不足に加え、テ�
 
 両方に正式な Work Item・Approved Plan と関係する設計・仕様等の資料・参照箇所、対象 cwd、実際の差分と確認方法、Root の正式チェック結果、直接検証の期待結果・観測結果・証拠と未確認範囲を渡す。Plan の保証対象・対象外、自動化範囲、対象別の TDD 採否（非 TDD を含む）と Worker / Root の検証分担も渡し、原則 read-only とする。検証不足は具体的な保証に結び付け、一般論で重い自動化を追加しない。対象外自動化や Plan の保証・設計の変更が必要なら既存の確認・再計画経路へ戻る。
 
-独立した2回の非同期 `subagent` 呼び出しを基本とし、導入済み `pi-subagents` の公開 Skill / guide に従って fresh と Skill 指定を子ごとに分離する。`options` 内に配置する導入版ではその形式を使う（具体例は Implementation Skill §7）。named `parallel.args.tasks[]` に `skill` / `context` を入れず、`workflow: true` と `options.script` を併用しない。専用 wrapper・Agent 定義・workflow ファイルは追加しない。
+built-in `reviewer` はコマンドを実行できない。差分は `watchdog_diff` で確認させ、渡らない場合は Root がリポジトリ外の使い捨ての一時ファイルで渡す。追加の実行が必要なら Root に返させ、Root が行う（手順は Implementation Skill §7）。
+
+独立した2回の非同期 `subagent` 呼び出しを基本とし、導入済み `pi-subagents` の `subagent` tool の説明と `docs/tool-reference.md` に従って fresh と Skill 指定を子ごとに分離する。`context` はトップレベル、`skill` は `options` 内に配置する（具体例は Implementation Skill §7）。`tasks[]` の項目には `skill` / `context` を置けないため、この2つの Review には使わない。`subagent_workflow` を使う場合も公開 API に従う。専用 wrapper・Agent 定義・workflow ファイルは追加しない。
 
 Root は既存の起動記録・child 情報・結果から、別 run・両方の fresh・一方を待たない両起動、Ponytail 側だけの Skill 解決・提示と実ファイルの read・利用を確認する。Skill 未解決が warning のみでも、起動成功を利用確認の代わりにしない。起動・実行失敗、結果未取得、Skill 未解決を「指摘なし」と扱わず、片方だけで gate に進まない。不足や失敗は既存の停止経路で理由と再開条件を報告する。
 

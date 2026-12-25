@@ -758,7 +758,7 @@ Taskflow 独自の途中結果保存基盤や一律の専用結果ファイル�
 
 動作確認後、別々の fresh context の built-in `reviewer` を、一方の結果を待たずに並行起動する。直列化、一人への統合、Worker の self-review で置き換えない。
 
-独立した2回の非同期 `subagent` 呼び出しを基本とし、導入済み `pi-subagents` の公開 Skill / guide に従って fresh と Skill 指定を子ごとに分離する。`options` 内に配置する導入版ではその形式を使う（具体例は Implementation Skill §7）。named `parallel.args.tasks[]` に `skill` / `context` を入れず、`workflow: true` と `options.script` を併用しない。専用 wrapper・Agent 定義・workflow ファイルは追加しない。
+独立した2回の非同期 `subagent` 呼び出しを基本とし、導入済み `pi-subagents` の `subagent` tool の説明と `docs/tool-reference.md` に従って fresh と Skill 指定を子ごとに分離する。`context` はトップレベル、`skill` は `options` 内に配置する（具体例は Implementation Skill §7）。`tasks[]` の項目には `skill` / `context` を置けないため、この2つの Review には使わない。`subagent_workflow` を使う場合も公開 API に従う。専用 wrapper・Agent 定義・workflow ファイルは追加しない。
 
 ### 24.1 Correctness Review
 
@@ -791,6 +791,8 @@ Root の正式なリポジトリチェック結果
 ```
 
 Plan の保証対象・対象外、自動化範囲、対象別の TDD 採否（非 TDD を含む）と Worker / Root の検証分担も渡す。承認済みの変更を考慮し、変更前の資料を無条件に優先しない。検証不足は具体的な保証に結び付け、一般論で重い自動化を追加しない。
+
+built-in `reviewer` はコマンドを実行できない。差分は `watchdog_diff` で確認させ、渡らない場合は Root がリポジトリ外の使い捨ての一時ファイルで渡す。追加の実行が必要なら Root に返させ、Root が行う（手順は Implementation Skill §7）。
 
 Worker の自己申告だけを根拠にしない。
 
